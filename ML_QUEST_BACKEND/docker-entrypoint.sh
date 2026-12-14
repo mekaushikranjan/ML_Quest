@@ -21,13 +21,29 @@ cleanup() {
 trap cleanup SIGTERM SIGINT
 
 # Start embedded Redis if no external REDIS_URL or REDIS_HOST is configured
-if [ -z "${REDIS_URL:-}" ] && [ -z "${REDIS_HOST:-}" ]; then
-  echo "No REDIS_URL/REDIS_HOST set; starting embedded Redis on 127.0.0.1:6379..."
-  redis-server --bind 127.0.0.1 --port 6379 --daemonize yes --save "" --appendonly no
+REDIS_URL_VAL="${REDIS_URL:-}"
+REDIS_HOST_VAL="${REDIS_HOST:-}"
+IS_LOCAL_URL=false
+if [ -z "$REDIS_URL_VAL" ] || [[ "$REDIS_URL_VAL" == *"localhost"* ]] || [[ "$REDIS_URL_VAL" == *"127.0.0.1"* ]]; then
+  IS_LOCAL_URL=true
+fi
+IS_LOCAL_HOST=false
+if [ -z "$REDIS_HOST_VAL" ] || [ "$REDIS_HOST_VAL" = "localhost" ] || [ "$REDIS_HOST_VAL" = "127.0.0.1" ]; then
+  IS_LOCAL_HOST=true
+fi
+
+if [ "$IS_LOCAL_URL" = true ] && [ "$IS_LOCAL_HOST" = true ]; then
+  echo "No external Redis configured; starting embedded Redis on 127.0.0.1:6379..."
+  unset REDIS_URL
+  export REDIS_HOST=127.0.0.1
+  export REDIS_PORT=6379
+  redis-server --bind 127.0.0.1 --port 6379 --protected-mode no --daemonize yes --save "" --appendonly no --logfile /tmp/redis.log
   until redis-cli -h 127.0.0.1 -p 6379 ping >/dev/null 2>&1; do
     sleep 0.2
   done
   echo "Embedded Redis is ready."
+else
+  echo "Using external Redis (${REDIS_HOST_VAL:-from REDIS_URL})."
 fi
 
 echo "Starting Auth Service on :3001..."
