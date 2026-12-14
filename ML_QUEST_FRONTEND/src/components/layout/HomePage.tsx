@@ -14,23 +14,35 @@ function Counter({ end, suffix = '' }: { end: number; suffix?: string }) {
   const started = useRef(false);
 
   useEffect(() => {
+    if (end <= 0) {
+      setCount(0);
+      return;
+    }
+    started.current = false;
+    let timer: ReturnType<typeof setInterval> | null = null;
+
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting && !started.current) {
         started.current = true;
         let start = 0;
-        const duration = 2000;
-        const step = end / (duration / 16);
-        const timer = setInterval(() => {
+        const duration = 1200;
+        const step = Math.max(1, end / (duration / 16));
+        timer = setInterval(() => {
           start += step;
           if (start >= end) {
             setCount(end);
-            clearInterval(timer);
-          } else setCount(Math.floor(start));
+            if (timer) clearInterval(timer);
+          } else {
+            setCount(Math.floor(start));
+          }
         }, 16);
       }
     });
     if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (timer) clearInterval(timer);
+    };
   }, [end]);
 
   return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
