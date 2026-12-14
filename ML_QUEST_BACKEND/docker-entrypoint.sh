@@ -20,6 +20,16 @@ cleanup() {
 
 trap cleanup SIGTERM SIGINT
 
+# Start embedded Redis if no external REDIS_URL or REDIS_HOST is configured
+if [ -z "${REDIS_URL:-}" ] && [ -z "${REDIS_HOST:-}" ]; then
+  echo "No REDIS_URL/REDIS_HOST set; starting embedded Redis on 127.0.0.1:6379..."
+  redis-server --bind 127.0.0.1 --port 6379 --daemonize yes --save "" --appendonly no
+  until redis-cli -h 127.0.0.1 -p 6379 ping >/dev/null 2>&1; do
+    sleep 0.2
+  done
+  echo "Embedded Redis is ready."
+fi
+
 echo "Starting Auth Service on :3001..."
 PORT=3001 node /app/services/auth-service/dist/index.js &
 PIDS+=($!)

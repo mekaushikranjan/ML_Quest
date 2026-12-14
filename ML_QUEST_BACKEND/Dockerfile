@@ -36,6 +36,7 @@ FROM node:20-bookworm-slim AS runner
 # Install Nginx reverse proxy + compilers/ML libs for judge-worker & ml-worker
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx \
+    redis-server \
     gettext-base \
     curl \
     python3 \
