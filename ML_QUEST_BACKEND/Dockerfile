@@ -61,6 +61,7 @@ COPY --from=builder /app/services ./services
 
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
+COPY seed-problems.js /app/seed-problems.js
 RUN chmod +x /app/docker-entrypoint.sh
 
 ENV NODE_ENV=production

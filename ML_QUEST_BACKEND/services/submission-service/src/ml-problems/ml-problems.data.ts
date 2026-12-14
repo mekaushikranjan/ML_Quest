@@ -1,9 +1,11 @@
 import { MLTaskType } from '../ml/types';
+import { CAP555_PROBLEMS } from './cap555-problems.data';
 
 export interface MLTestCase {
     id: string;
     description: string;
     expectedOutput: string;   // shown to the user — what their code must produce
+    isHidden?: boolean;
     check:
     | { type: 'stdout_contains'; value: string }
     | { type: 'metric_gte'; metricLabel: string; threshold: number }
@@ -589,6 +591,7 @@ for k in [1, 3, 5, 7]:
             'Try k=1, 3, 5 and see how accuracy changes',
         ],
     },
+    ...CAP555_PROBLEMS,
 ];
 
 // ── Test case runner (used by ml-submission.service.ts) ─────────────────────

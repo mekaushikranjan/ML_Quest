@@ -46,20 +46,23 @@ else
   echo "Using external Redis (${REDIS_HOST_VAL:-from REDIS_URL})."
 fi
 
-echo "Starting Auth Service on :3001..."
-PORT=3001 node /app/services/auth-service/dist/index.js &
+echo "Seeding DSA problems & restoring test case files..."
+TEST_CASES_DIR=/app/data/testcases node /app/seed-problems.js || echo "Seed step skipped/failed (continuing startup)"
+
+echo "Starting Auth Service on :13001..."
+PORT=13001 node /app/services/auth-service/dist/index.js &
 PIDS+=($!)
 
-echo "Starting Problems Service on :3002..."
-PORT=3002 node /app/services/problems-service/dist/index.js &
+echo "Starting Problems Service on :13002..."
+PORT=13002 node /app/services/problems-service/dist/index.js &
 PIDS+=($!)
 
-echo "Starting Submission Service on :3003..."
-PORT=3003 SUBMISSION_PORT=3003 node /app/services/submission-service/dist/index.js &
+echo "Starting Submission Service on :13003..."
+PORT=13003 SUBMISSION_PORT=13003 node /app/services/submission-service/dist/index.js &
 PIDS+=($!)
 
-echo "Starting Analysis Service on :3004..."
-PORT=3004 node /app/services/analysis-service/dist/index.js &
+echo "Starting Analysis Service on :13004..."
+PORT=13004 node /app/services/analysis-service/dist/index.js &
 PIDS+=($!)
 
 echo "Starting Judge Worker..."

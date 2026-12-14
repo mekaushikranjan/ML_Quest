@@ -7,7 +7,7 @@ export function getCorsOrigin(): string | string[] | boolean {
   if (raw.trim() === '*') return true;
   const list = raw
     .split(',')
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/\/+$/, ''))
     .filter(Boolean);
   return list.length === 1 ? list[0] : list;
 }

@@ -64,7 +64,10 @@ async function buildServer(): Promise<FastifyInstance> {
   app.decorate("redis", redis);
 
   // Fastify plugins
-  await app.register(helmet);
+  await app.register(helmet, {
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  });
   await app.register(cors, {
     origin: true,
     credentials: true,

@@ -4,7 +4,7 @@ const { randomUUID } = require('crypto');
 const { Pool } = require('pg');
 const Redis = require('ioredis');
 
-const TEST_CASES_DIR = path.join(__dirname, 'data', 'testcases');
+const TEST_CASES_DIR = process.env.TEST_CASES_DIR || path.join(__dirname, 'data', 'testcases');
 
 const problems = [
   {
@@ -259,18 +259,31 @@ You have the following three operations permitted on a word:
 ];
 
 async function seed() {
-  const pool = new Pool({
-    host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT || 5432),
-    database: process.env.PROBLEMS_DB_NAME || 'ml_quest_problems',
-    user: process.env.DB_USER || 'postgres',
-    password: process.env.DB_PASSWORD || 'postgres',
-  });
+  const dbUrl = process.env.DATABASE_URL;
+  const useDbUrl = dbUrl && !dbUrl.includes('localhost') && !dbUrl.includes('127.0.0.1');
+  const pool = new Pool(
+    useDbUrl
+      ? {
+          connectionString: dbUrl,
+          ssl: dbUrl.includes('sslmode=require') ? { rejectUnauthorized: false } : undefined,
+        }
+      : {
+          host: process.env.DB_HOST || 'localhost',
+          port: Number(process.env.DB_PORT || 5432),
+          database: process.env.PROBLEMS_DB_NAME || 'ml_quest_problems',
+          user: process.env.DB_USER || 'postgres',
+          password: process.env.DB_PASSWORD || 'postgres',
+        }
+  );
 
-  const redis = new Redis({
-    host: process.env.REDIS_HOST || 'localhost',
-    port: Number(process.env.REDIS_PORT || 6379),
-  });
+  const redisUrl = process.env.REDIS_URL;
+  const useRedisUrl = redisUrl && !redisUrl.includes('localhost') && !redisUrl.includes('127.0.0.1');
+  const redis = useRedisUrl
+    ? new Redis(redisUrl)
+    : new Redis({
+        host: process.env.REDIS_HOST || 'localhost',
+        port: Number(process.env.REDIS_PORT || 6379),
+      });
 
   try {
     let insertedCount = 0;

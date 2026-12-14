@@ -26,7 +26,10 @@ const buildApp = async () => {
     },
   });
 
-  await app.register(helmet, { contentSecurityPolicy: false });
+  await app.register(helmet, {
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  });
   await app.register(cors, {
     origin: getCorsOrigin(),
     credentials: true,

@@ -14,9 +14,9 @@ server {
         return 200 '{"status":"ok"}';
     }
 
-    # Auth Service (3001)
+    # Auth Service (13001)
     location /auth {
-        proxy_pass http://127.0.0.1:3001;
+        proxy_pass http://127.0.0.1:13001;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -24,9 +24,9 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # Problems Service (3002)
+    # Problems Service (13002)
     location /problems {
-        proxy_pass http://127.0.0.1:3002;
+        proxy_pass http://127.0.0.1:13002;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -34,9 +34,9 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # Submission Service + SSE Stream (3003)
+    # Submission Service + SSE Stream (13003)
     location /submissions {
-        proxy_pass http://127.0.0.1:3003;
+        proxy_pass http://127.0.0.1:13003;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -49,9 +49,9 @@ server {
         proxy_read_timeout 300s;
     }
 
-    # ML Submissions & ML Problems (3003)
+    # ML Submissions & ML Problems (13003)
     location /ml-submissions {
-        proxy_pass http://127.0.0.1:3003;
+        proxy_pass http://127.0.0.1:13003;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -60,7 +60,7 @@ server {
     }
 
     location /ml-problems {
-        proxy_pass http://127.0.0.1:3003;
+        proxy_pass http://127.0.0.1:13003;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -68,10 +68,10 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # Analysis Service (3004)
+    # Analysis Service (13004)
     location /analysis {
         rewrite ^/analysis/?(.*)$ /$1 break;
-        proxy_pass http://127.0.0.1:3004;
+        proxy_pass http://127.0.0.1:13004;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
