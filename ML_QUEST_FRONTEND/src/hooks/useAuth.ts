@@ -20,7 +20,6 @@ export const useAuth = () => {
     try {
       const res = await authApi.register(data);
       setAuth(res.data.data.user, res.data.data.tokens);
-      router.push('/problems');
     } catch (err: any) {
       setError(err.response?.data?.error?.message || 'Registration failed');
     } finally {
@@ -34,7 +33,6 @@ export const useAuth = () => {
     try {
       const res = await authApi.login(data);
       setAuth(res.data.data.user, res.data.data.tokens);
-      router.push('/problems');
     } catch (err: any) {
       setError(err.response?.data?.error?.message || 'Login failed');
     } finally {

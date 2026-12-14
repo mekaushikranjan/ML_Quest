@@ -138,6 +138,14 @@ export default function MLProblemPage() {
     const testCases: any[] = problem?.testCases || [];
     const testResults: any[] = mlResult?.testCaseResults || [];
     const passedCount = testResults.filter((t: any) => t.passed).length;
+    const isSuccess = mlResult && testCases.length > 0 && passedCount === testCases.length;
+
+    const { data: recommendationData } = useQuery({
+        queryKey: ['ml-problem-recommendation', problem?.id],
+        queryFn: () => mlProblemsApi.getRecommendation(problem!.id),
+        enabled: !!problem?.id && !!isSuccess,
+    });
+    const recommendation = recommendationData?.data?.data;
 
     return (
         <div className="ml-quest-page" style={{ height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
@@ -688,6 +696,35 @@ export default function MLProblemPage() {
                                                 {w}
                                             </div>
                                         ))}
+                                    </div>
+                                )}
+
+                                {/* Recommendation */}
+                                {recommendation && (
+                                    <div style={{ marginTop: 24, padding: '16px', borderRadius: 8, background: 'rgba(0, 255, 128, 0.05)', border: '1px solid rgba(0, 255, 128, 0.2)' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                            <div>
+                                                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, color: '#00ff80', marginBottom: 6 }}>
+                                                    NEXT RECOMMENDED PROBLEM
+                                                </div>
+                                                <div style={{ fontSize: 15, fontWeight: 700, color: '#f8fafc', marginBottom: 4 }}>
+                                                    {recommendation.title}
+                                                </div>
+                                                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                                                    <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 4, background: 'rgba(255,255,255,0.1)', color: '#cbd5e1' }}>
+                                                        {TASK_TYPE_LABEL[recommendation.taskType] || recommendation.taskType}
+                                                    </span>
+                                                    <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 4, background: 'rgba(255,255,255,0.1)', color: DIFFICULTY_STYLE[recommendation.difficulty]?.color || '#cbd5e1' }}>
+                                                        {recommendation.difficulty}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <Link href={`/ml-practice/${recommendation.slug}`} style={{
+                                                padding: '8px 16px', borderRadius: 6, background: '#00ff80', color: '#000', fontSize: 13, fontWeight: 700, textDecoration: 'none'
+                                            }}>
+                                                Try Next →
+                                            </Link>
+                                        </div>
                                     </div>
                                 )}
                             </div>

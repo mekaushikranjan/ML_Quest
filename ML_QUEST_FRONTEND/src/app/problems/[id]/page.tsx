@@ -191,7 +191,7 @@ export default function ProblemPage() {
   const diffColor = problem?.difficulty === 'easy' ? '#00ff80' :
     problem?.difficulty === 'medium' ? '#f59e0b' : '#ef4444';
 
-  const statusConf = result ? STATUS_CONFIG[result.status] : null;
+  const statusConf = result ? STATUS_CONFIG[result.status as keyof typeof STATUS_CONFIG] : null;
 
   return (
     <div

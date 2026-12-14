@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { problemsApi } from '@/lib/api';
@@ -34,6 +35,7 @@ function SkeletonRow() {
 }
 
 export default function ProblemsPage() {
+  const router = useRouter();
   const [search, setSearch] = useState('');
   const [difficulty, setDifficulty] = useState<Difficulty | ''>('');
   const [selectedTag, setSelectedTag] = useState('');
@@ -248,7 +250,18 @@ export default function ProblemsPage() {
                     <tr
                       key={problem.id}
                       className="problem-row"
-                      style={{ animationDelay: `${idx * 0.03}s` }}
+                      onClick={() => router.push(`/problems/${problem.slug}`)}
+                      style={{
+                        animationDelay: `${idx * 0.03}s`,
+                        cursor: 'pointer',
+                        transition: 'background-color 0.2s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'rgba(0,255,128,0.04)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                      }}
                     >
                       <td
                         style={{
@@ -260,10 +273,7 @@ export default function ProblemsPage() {
                         {String((page - 1) * 20 + idx + 1).padStart(2, '0')}
                       </td>
                       <td>
-                        <Link
-                          href={`/problems/${problem.slug}`}
-                          className="problem-title"
-                        >
+                        <span style={{ pointerEvents: 'none' }}>
                           {problem.title}
                           {problem.is_premium && (
                             <span
@@ -276,7 +286,7 @@ export default function ProblemsPage() {
                               PREMIUM
                             </span>
                           )}
-                        </Link>
+                        </span>
                       </td>
                       <td>
                         <span
