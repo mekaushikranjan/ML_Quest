@@ -6,5 +6,6 @@ export * from "./errors";
 export * from "./logger";
 export * from "./utils/redis";
 export * from "./utils/database";
+export * from "./utils/cors";
 export * from "./middleware/auth";
 

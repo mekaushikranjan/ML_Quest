@@ -37,7 +37,7 @@ async function buildServer(): Promise<FastifyInstance> {
     },
   });
 
-  const logger = app.log;
+  const logger = app.log as any;
 
   // Create shared resources
   const db = createDbPool(

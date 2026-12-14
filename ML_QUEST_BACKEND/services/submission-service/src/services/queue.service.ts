@@ -1,6 +1,7 @@
-import { Queue, Worker, QueueEvents } from 'bullmq';
+import { Queue, QueueEvents } from 'bullmq';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
+import { getBullMQConnection } from '@ml-quest/shared';
 
 export interface SubmissionJob {
   submissionId: string;
@@ -19,19 +20,11 @@ export class SubmissionQueue {
     redis: Redis,
     private logger: Logger
   ) {
-    this.queue = new Queue('submissions', {
-      connection: {
-        host: process.env.REDIS_HOST || 'localhost',
-        port: parseInt(process.env.REDIS_PORT || '6379'),
-      },
-    });
+    const connection = getBullMQConnection();
 
-    this.queueEvents = new QueueEvents('submissions', {
-      connection: {
-        host: process.env.REDIS_HOST || 'localhost',
-        port: parseInt(process.env.REDIS_PORT || '6379'),
-      },
-    });
+    this.queue = new Queue('submissions', { connection });
+
+    this.queueEvents = new QueueEvents('submissions', { connection });
 
     this.setupEventListeners();
   }

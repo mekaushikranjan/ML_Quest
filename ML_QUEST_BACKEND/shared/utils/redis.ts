@@ -7,8 +7,14 @@ export interface RedisConfig extends RedisOptions {
 
 export function createRedisClient(config: RedisConfig, logger: Logger): Redis {
   const { url, ...rest } = config;
+  const envUrl = process.env.REDIS_URL;
+  const effectiveUrl =
+    url ||
+    (envUrl && !envUrl.includes("localhost") && !envUrl.includes("127.0.0.1")
+      ? envUrl
+      : undefined);
 
-  const client = url ? new IORedis(url, rest) : new IORedis(rest);
+  const client = effectiveUrl ? new IORedis(effectiveUrl, rest) : new IORedis(rest);
 
   client.on("connect", () => {
     logger.info({ msg: "Redis connected" });
@@ -23,6 +29,28 @@ export function createRedisClient(config: RedisConfig, logger: Logger): Redis {
   });
 
   return client;
+}
+
+export function getBullMQConnection(): RedisOptions {
+  const envUrl = process.env.REDIS_URL;
+  if (envUrl && !envUrl.includes("localhost") && !envUrl.includes("127.0.0.1")) {
+    const parsed = new URL(envUrl);
+    const isTls = parsed.protocol === "rediss:";
+    return {
+      host: parsed.hostname,
+      port: Number(parsed.port || (isTls ? 6380 : 6379)),
+      username: parsed.username ? decodeURIComponent(parsed.username) : undefined,
+      password: parsed.password ? decodeURIComponent(parsed.password) : undefined,
+      tls: isTls ? {} : undefined,
+      maxRetriesPerRequest: null,
+    };
+  }
+
+  return {
+    host: process.env.REDIS_HOST || "localhost",
+    port: parseInt(process.env.REDIS_PORT || "6379", 10),
+    maxRetriesPerRequest: null,
+  };
 }
 
 export const RedisKeys = {

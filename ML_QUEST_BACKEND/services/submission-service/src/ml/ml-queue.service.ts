@@ -1,5 +1,6 @@
 import { Queue, QueueEvents } from 'bullmq';
 import type { Logger } from 'pino';
+import { getBullMQConnection } from '@ml-quest/shared';
 import type { MLSubmissionJobData } from './types';
 
 const QUEUE_NAME = 'ml-submissions';
@@ -9,10 +10,7 @@ export class MLQueue {
     private queueEvents: QueueEvents;
 
     constructor(private readonly logger: Logger) {
-        const connection = {
-            host: process.env.REDIS_HOST || 'localhost',
-            port: parseInt(process.env.REDIS_PORT || '6379'),
-        };
+        const connection = getBullMQConnection();
 
         this.queue = new Queue<MLSubmissionJobData>(QUEUE_NAME, { connection });
         this.queueEvents = new QueueEvents(QUEUE_NAME, { connection });

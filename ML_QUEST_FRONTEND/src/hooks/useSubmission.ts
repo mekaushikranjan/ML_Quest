@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { submissionsApi } from '@/lib/api';
+import { submissionsApi, SUBMISSIONS_URL } from '@/lib/api';
 import type { SubmissionResult, Language } from '@/types';
 import Cookies from 'js-cookie';
 
@@ -85,7 +85,7 @@ async function streamResult(
   token: string,
   onData: (data: any) => void
 ): Promise<void> {
-  const baseUrl = process.env.NEXT_PUBLIC_SUBMISSIONS_URL || 'http://localhost:3003';
+  const baseUrl = SUBMISSIONS_URL;
 
   const response = await fetch(
     `${baseUrl}/submissions/${submissionId}/stream`,

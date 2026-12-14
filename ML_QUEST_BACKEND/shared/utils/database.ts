@@ -4,7 +4,23 @@ import type { Logger } from "pino";
 export interface DbConfig extends PoolConfig {}
 
 export function createDbPool(config: DbConfig, logger: Logger): Pool {
-  const pool = new Pool(config);
+  const envUrl = process.env.DATABASE_URL;
+  const useEnvUrl =
+    !!envUrl &&
+    !envUrl.includes("localhost") &&
+    !envUrl.includes("127.0.0.1");
+
+  const poolConfig: PoolConfig = useEnvUrl
+    ? {
+        connectionString: envUrl,
+        ssl: envUrl.includes("sslmode=require")
+          ? { rejectUnauthorized: false }
+          : undefined,
+        max: config.max ?? (config as any).maxConnections ?? 10,
+      }
+    : config;
+
+  const pool = new Pool(poolConfig);
 
   pool.on("error", (err) => {
     logger.error({ err }, "Unexpected Postgres error on idle client");

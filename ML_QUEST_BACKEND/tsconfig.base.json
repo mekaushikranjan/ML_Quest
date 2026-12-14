@@ -14,13 +14,7 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "declaration": true,
-    "sourceMap": true,
-    "baseUrl": ".",
-    "paths": {
-      "@ml-quest/shared": [
-        "shared/index.ts"
-      ]
-    }
+    "sourceMap": true
   },
   "exclude": [
     "node_modules",

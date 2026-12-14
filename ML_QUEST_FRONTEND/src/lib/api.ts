@@ -2,9 +2,10 @@ import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'ax
 import Cookies from 'js-cookie';
 import { useAuthStore } from '@/store/auth.store';
 
-const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_URL || 'http://localhost:3001';
-const PROBLEMS_URL = process.env.NEXT_PUBLIC_PROBLEMS_URL || 'http://localhost:3002';
-const SUBMISSIONS_URL = process.env.NEXT_PUBLIC_SUBMISSIONS_URL || 'http://localhost:3003';
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_URL || API_URL || 'http://localhost:3001';
+const PROBLEMS_URL = process.env.NEXT_PUBLIC_PROBLEMS_URL || API_URL || 'http://localhost:3002';
+export const SUBMISSIONS_URL = process.env.NEXT_PUBLIC_SUBMISSIONS_URL || API_URL || 'http://localhost:3003';
 
 function createClient(baseURL: string): AxiosInstance {
   const client = axios.create({
@@ -145,6 +146,9 @@ export const mlProblemsApi = {
 
   getById: (id: string) =>
     submissionsClient.get(`/ml-problems/${id}`),
+
+  getRecommendation: (id: string) =>
+    submissionsClient.get(`/ml-problems/${id}/recommendation`),
 };
 
 // ─── ML SUBMISSIONS ────────────────────────────────────────

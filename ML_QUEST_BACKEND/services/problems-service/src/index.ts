@@ -8,7 +8,7 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
-import { createLogger, createRedisClient, createDbPool, isAppError, authPlugin } from '@ml-quest/shared';
+import { createLogger, createRedisClient, createDbPool, isAppError, authPlugin, getCorsOrigin } from '@ml-quest/shared';
 import { ZodError } from 'zod';
 import { problemsRoutes } from './routes/problems.routes';
 import { testCasesRoutes } from './routes/testcases.routes';
@@ -30,7 +30,7 @@ const buildApp = async () => {
 
   await app.register(helmet, { contentSecurityPolicy: false });
   await app.register(cors, {
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: getCorsOrigin(),
     credentials: true,
   });
 

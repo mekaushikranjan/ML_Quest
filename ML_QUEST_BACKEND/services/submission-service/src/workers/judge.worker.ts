@@ -3,7 +3,7 @@ import * as path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
 import 'dotenv/config';
 import { Worker, type Job } from 'bullmq';
-import { createLogger, createRedisClient, createDbPool } from '@ml-quest/shared';
+import { createLogger, createRedisClient, createDbPool, getBullMQConnection } from '@ml-quest/shared';
 import { JudgeService } from '../services/judge.service';
 import type { SubmissionJobData } from '../services/submission.service';
 
@@ -53,10 +53,7 @@ const startWorker = async () => {
         throw err;
       }
     }, {
-      connection: {
-        host: process.env.REDIS_HOST || 'localhost',
-        port: parseInt(process.env.REDIS_PORT || '6379'),
-      },
+      connection: getBullMQConnection(),
       concurrency: parseInt(process.env.WORKER_CONCURRENCY || '2'),
     } as any);
 

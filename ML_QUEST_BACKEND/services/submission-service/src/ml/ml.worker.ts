@@ -4,7 +4,7 @@ dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
 import 'dotenv/config';
 
 import { Worker, type Job } from 'bullmq';
-import { createLogger, createRedisClient, createDbPool } from '@ml-quest/shared';
+import { createLogger, createRedisClient, createDbPool, getBullMQConnection } from '@ml-quest/shared';
 import { MLSubmissionService } from './ml-submission.service';
 import type { MLSubmissionJobData } from './types';
 
@@ -46,10 +46,7 @@ const startMLWorker = async () => {
                 return { success: true, mlSubmissionId: job.data.mlSubmissionId };
             },
             {
-                connection: {
-                    host: process.env.REDIS_HOST || 'localhost',
-                    port: parseInt(process.env.REDIS_PORT || '6379'),
-                },
+                connection: getBullMQConnection(),
                 concurrency: parseInt(process.env.ML_WORKER_CONCURRENCY || '1'),
             } as any
         );
