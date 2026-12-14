@@ -190,6 +190,18 @@ export default function Navbar() {
                 Add Problem
               </Link>
               <Link
+                href="/admin/ml-problems/new"
+                style={linkStyle}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = '#e2e8f0';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = '#94a3b8';
+                }}
+              >
+                Add ML Problem
+              </Link>
+              <Link
                 href="/admin"
                 style={linkStyle}
                 onMouseEnter={(e) => {

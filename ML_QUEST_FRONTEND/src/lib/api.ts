@@ -149,6 +149,12 @@ export const mlProblemsApi = {
 
   getRecommendation: (id: string) =>
     submissionsClient.get(`/ml-problems/${id}/recommendation`),
+
+  create: (data: any) =>
+    submissionsClient.post('/ml-problems', data),
+
+  delete: (id: string) =>
+    submissionsClient.delete(`/ml-problems/${id}`),
 };
 
 // ─── ML SUBMISSIONS ────────────────────────────────────────

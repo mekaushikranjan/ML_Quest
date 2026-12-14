@@ -8,7 +8,8 @@ import { MLExecutor } from './executor';
 import { MLAnalyzer } from './analyzer';
 import { MLStorage } from './storage';
 import { MLQueue } from './ml-queue.service';
-import { ML_PROBLEMS, runMLTestCases } from '../ml-problems/ml-problems.data';
+import { runMLTestCases } from '../ml-problems/ml-problems.data';
+import { findMLProblem } from '../ml-problems/ml-problems.repository';
 
 import {
     MLSubmissionDto,
@@ -122,9 +123,7 @@ export class MLSubmissionService {
             // 3b. Run test cases (if this submission belongs to a known ML problem)
             let testCaseResults: ReturnType<typeof runMLTestCases> = [];
             if (jobData.problemId) {
-                const problem = ML_PROBLEMS.find(
-                    (p) => p.id === jobData.problemId || p.slug === jobData.problemId
-                );
+                const problem = await findMLProblem(this.db, jobData.problemId);
                 if (problem?.testCases?.length) {
                     testCaseResults = runMLTestCases(
                         problem.testCases,

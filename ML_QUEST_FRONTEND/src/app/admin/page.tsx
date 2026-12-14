@@ -17,7 +17,8 @@ interface QuickLink {
 }
 
 const QUICK_LINKS: QuickLink[] = [
-    { href: '/admin/problems/new', label: 'New Problem', desc: 'Create a problem with examples & test cases', color: '#00ff80', icon: '＋', adminOnly: false },
+    { href: '/admin/problems/new', label: 'New DSA Problem', desc: 'Create a DSA problem with examples & test cases', color: '#00ff80', icon: '＋', adminOnly: false },
+    { href: '/admin/ml-problems/new', label: 'New ML Problem', desc: 'Create an ML question with metrics & hidden tests', color: '#a855f7', icon: '◈', adminOnly: false },
     { href: '/admin/problems', label: 'All Problems', desc: 'View, manage and delete problems', color: '#3b82f6', icon: '⊟', adminOnly: false },
     { href: '/admin/users', label: 'User Management', desc: 'Manage roles for all registered users', color: '#ef4444', icon: '⊛', adminOnly: true },
 ];
