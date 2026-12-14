@@ -8,6 +8,25 @@ const TEST_CASES_DIR = process.env.TEST_CASES_DIR || path.join(__dirname, 'data'
 
 const problems = [
   {
+    slug: 'sum-of-two-numbers',
+    title: 'Sum of Two Numbers',
+    description: `Given two integers \`a\` and \`b\` from standard input, print their sum \`a + b\`.`,
+    difficulty: 'easy',
+    tags: ['math', 'basics'],
+    constraints: `- \`-10^9 <= a, b <= 10^9\``,
+    examples: [
+      { input: '3 5', output: '8', explanation: '3 + 5 = 8.' },
+      { input: '-2 10', output: '8', explanation: '-2 + 10 = 8.' },
+    ],
+    acceptance_rate: 92.5,
+    testCases: [
+      { input: '3 5\n', output: '8\n', isSample: true },
+      { input: '-2 10\n', output: '8\n', isSample: true },
+      { input: '0 0\n', output: '0\n', isSample: false },
+      { input: '1000000 2500000\n', output: '3500000\n', isSample: false },
+    ],
+  },
+  {
     slug: 'two-sum',
     title: 'Two Sum',
     description: `Given an array of integers \`nums\` and an integer \`target\`, return indices of the two numbers such that they add up to \`target\`.
