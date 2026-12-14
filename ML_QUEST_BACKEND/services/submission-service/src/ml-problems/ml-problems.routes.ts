@@ -87,7 +87,7 @@ export const mlProblemsRoutes = async (app: FastifyInstance) => {
 
     // ─── POST /ml-problems (Admin / Editor only) ────────────────────────────────
     app.post('/', {
-        preHandler: [app.authenticate, app.authorize(['admin', 'editor'])],
+        preHandler: [app.authenticate, app.requireRole(['admin', 'editor'])],
         handler: async (request, reply) => {
             const parsed = CreateMLProblemSchema.safeParse(request.body);
             if (!parsed.success) {
@@ -128,7 +128,7 @@ export const mlProblemsRoutes = async (app: FastifyInstance) => {
 
     // ─── DELETE /ml-problems/:id (Admin / Editor only) ─────────────────────────
     app.delete('/:id', {
-        preHandler: [app.authenticate, app.authorize(['admin', 'editor'])],
+        preHandler: [app.authenticate, app.requireRole(['admin', 'editor'])],
         handler: async (request, reply) => {
             const { id } = request.params as { id: string };
             const deleted = await deleteMLProblem(app.db, id);
