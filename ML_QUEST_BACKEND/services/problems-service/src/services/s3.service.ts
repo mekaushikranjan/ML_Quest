@@ -1,11 +1,13 @@
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { readFileSync } from 'fs';
+import { readFileSync, mkdirSync, writeFileSync } from 'fs';
+import * as path from 'path';
 import type { Logger } from '@ml-quest/shared';
 
 export class S3Service {
   private s3Client: S3Client;
   private bucket: string;
+  private hasCredentials: boolean;
 
   constructor(
     private logger: Logger
@@ -14,9 +16,10 @@ export class S3Service {
     const accessKeyId = process.env.S3_ACCESS_KEY;
     const secretAccessKey = process.env.S3_SECRET_KEY;
     this.bucket = process.env.S3_BUCKET || 'ml-quest';
+    this.hasCredentials = !!(accessKeyId && secretAccessKey);
 
-    if (!accessKeyId || !secretAccessKey) {
-      this.logger.warn('S3 credentials not configured');
+    if (!this.hasCredentials) {
+      this.logger.warn('S3 credentials not configured; using local filesystem fallback for test cases');
     }
 
     const endpoint = process.env.S3_ENDPOINT;
@@ -41,21 +44,30 @@ export class S3Service {
   ): Promise<string> {
     const key = `test-cases/${problemId}/${testCaseId}/${fileType}.txt`;
 
-    try {
-      const command = new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: key,
-        Body: data,
-        ContentType: 'text/plain',
-      });
+    if (this.hasCredentials) {
+      try {
+        const command = new PutObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+          Body: data,
+          ContentType: 'text/plain',
+        });
 
-      await this.s3Client.send(command);
-      this.logger.info({ key }, 'Test case uploaded to S3');
-      return key;
-    } catch (err) {
-      this.logger.error({ err, key }, 'Failed to upload test case to S3');
-      throw err;
+        await this.s3Client.send(command);
+        this.logger.info({ key }, 'Test case uploaded to S3');
+        return key;
+      } catch (err) {
+        this.logger.warn({ err, key }, 'S3 upload failed, falling back to local filesystem');
+      }
     }
+
+    const baseDir = process.env.TEST_CASES_DIR || '/app/data/testcases';
+    const localDir = path.join(baseDir, problemId, testCaseId);
+    mkdirSync(localDir, { recursive: true });
+    const localPath = path.join(localDir, `${fileType}.txt`);
+    writeFileSync(localPath, data, 'utf-8');
+    this.logger.info({ localPath }, 'Test case saved to local filesystem');
+    return localPath;
   }
 
   async getTestCase(key: string): Promise<string> {

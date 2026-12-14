@@ -40,19 +40,19 @@ export class TestCasesService {
     for (const tc of testCases) {
       const testCaseId = randomUUID();
       
-      // Upload to S3
-      await this.s3Service.uploadTestCase(problemId, testCaseId, 'input', tc.input);
-      await this.s3Service.uploadTestCase(problemId, testCaseId, 'output', tc.output);
+      // Upload to S3 (or local filesystem fallback)
+      const inputKey = await this.s3Service.uploadTestCase(problemId, testCaseId, 'input', tc.input);
+      const outputKey = await this.s3Service.uploadTestCase(problemId, testCaseId, 'output', tc.output);
 
-      // Store S3 keys and metadata in database
+      // Store keys and metadata in database
       placeholders.push(
         `($${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++}, $${paramIndex++})`
       );
       values.push(
         testCaseId,
         problemId,
-        `test-cases/${problemId}/${testCaseId}/input.txt`,
-        `test-cases/${problemId}/${testCaseId}/output.txt`,
+        inputKey,
+        outputKey,
         tc.isSample ?? false
       );
     }
